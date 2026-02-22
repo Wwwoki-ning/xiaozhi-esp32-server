@@ -48,7 +48,7 @@ class AuthToken:
         encryptor = cipher.encryptor()
 
         # 加密并生成标签
-        ciphertext = encryptor.update(payload_json.encode()) + encryptor.finalize()
+        ciphertext = encryptor.update(payload_json.encode("utf-8")) + encryptor.finalize()
         tag = encryptor.tag
 
         # 组合 IV + 密文 + 标签
@@ -58,7 +58,7 @@ class AuthToken:
     def _decrypt_payload(self, encrypted_data: str) -> dict:
         """解密AES-GCM加密的payload"""
         # 解码Base64
-        data = base64.urlsafe_b64decode(encrypted_data.encode())
+        data = base64.urlsafe_b64decode(encrypted_data.encode("utf-8"))
         # 拆分组件
         iv = data[:12]
         tag = data[-16:]

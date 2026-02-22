@@ -1,6 +1,6 @@
 # Docker安装Server
+# 新版 Docker Compose 不再需要 version，去掉可避免 WARN
 
-version: '3'
 services:
   xiaozhi-esp32-server:
     image: ghcr.nju.edu.cn/xinnan-tech/xiaozhi-esp32-server:server_latest
@@ -20,3 +20,5 @@ services:
       - ./data:/opt/xiaozhi-esp32-server/data
       # 模型文件挂接，很重要
       - ./models/SenseVoiceSmall/model.pt:/opt/xiaozhi-esp32-server/models/SenseVoiceSmall/model.pt
+      # 音乐目录（用户说「放首歌」「播放 xxx」时从此目录找并下发给设备播放）
+      - ./music:/opt/xiaozhi-esp32-server/music

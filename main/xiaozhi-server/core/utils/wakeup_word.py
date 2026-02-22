@@ -86,7 +86,7 @@ class WakeupWordsConfig:
             raise
 
     def get_wakeup_response(self, voice: str) -> Dict:
-        voice = hashlib.md5(voice.encode()).hexdigest()
+        voice = hashlib.md5(voice.encode("utf-8")).hexdigest()
         """获取唤醒词回复配置"""
         config = self._load_config()
 
@@ -107,7 +107,7 @@ class WakeupWordsConfig:
             filtered_text = re.sub(r'[\U0001F600-\U0001F64F\U0001F900-\U0001F9FF]', '', text)
             
             config = self._load_config()
-            voice_hash = hashlib.md5(voice.encode()).hexdigest()
+            voice_hash = hashlib.md5(voice.encode("utf-8")).hexdigest()
             config[voice_hash] = {
                 "voice": voice,
                 "file_path": file_path,
@@ -123,7 +123,7 @@ class WakeupWordsConfig:
         """生成音频文件路径，使用voice的哈希值作为文件名"""
         try:
             # 生成voice的哈希值
-            voice_hash = hashlib.md5(voice.encode()).hexdigest()
+            voice_hash = hashlib.md5(voice.encode("utf-8")).hexdigest()
             file_path = os.path.join(self.assets_dir, f"{voice_hash}.wav")
 
             # 如果文件已存在，先删除
