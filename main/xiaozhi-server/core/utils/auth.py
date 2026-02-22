@@ -12,7 +12,7 @@ import base64
 
 class AuthToken:
     def __init__(self, secret_key: str):
-        self.secret_key = secret_key.encode()  # 转换为字节
+        self.secret_key = secret_key.encode("utf-8")  # 转换为字节
         # 从密钥派生固定长度的加密密钥 (32字节 for AES-256)
         self.encryption_key = self._derive_key(32)
 

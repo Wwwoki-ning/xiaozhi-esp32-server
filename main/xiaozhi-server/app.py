@@ -1,4 +1,12 @@
 import sys
+import os
+
+# 容器内若 LANG 未设为 UTF-8，可能导致中文编码错误，此处兜底
+if os.environ.get("LANG", "").upper() in ("C", "POSIX", ""):
+    os.environ.setdefault("LANG", "C.UTF-8")
+if os.environ.get("LC_ALL", "").upper() in ("C", "POSIX", ""):
+    os.environ.setdefault("LC_ALL", "C.UTF-8")
+
 import uuid
 import signal
 import asyncio
