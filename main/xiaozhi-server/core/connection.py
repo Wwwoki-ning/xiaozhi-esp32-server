@@ -899,10 +899,15 @@ class ConnectionHandler:
 
                 # 在llm回复中获取情绪表情，一轮对话只在开头获取一次
                 if emotion_flag and content is not None and content.strip():
-                    asyncio.run_coroutine_threadsafe(
-                        textUtils.get_emotion(self, content),
-                        self.loop,
-                    )
+                    try:
+                        asyncio.run_coroutine_threadsafe(
+                            textUtils.get_emotion(self, content),
+                            self.loop,
+                        ).result(timeout=1)
+                    except Exception as _e:
+                        self.logger.bind(tag=TAG).debug(
+                            f"get_emotion skip: {type(_e).__name__}"
+                        )
                     emotion_flag = False
 
                 if content is not None and len(content) > 0:
@@ -917,7 +922,9 @@ class ConnectionHandler:
                             )
                         )
         except Exception as e:
-            self.logger.bind(tag=TAG).error(f"LLM stream processing error: {e}")
+            self.logger.bind(tag=TAG).error(
+                f"LLM stream processing error: {e}\n{traceback.format_exc()}"
+            )
             self.tts.tts_text_queue.put(
                 TTSMessageDTO(
                     sentence_id=self.sentence_id,

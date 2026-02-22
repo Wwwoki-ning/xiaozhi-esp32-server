@@ -7,6 +7,15 @@ if os.environ.get("LANG", "").upper() in ("C", "POSIX", ""):
 if os.environ.get("LC_ALL", "").upper() in ("C", "POSIX", ""):
     os.environ.setdefault("LC_ALL", "C.UTF-8")
 
+# 强制 stdout/stderr 使用 UTF-8，避免日志或 websocket 发送时 ascii 编码报错
+for name in ("stdout", "stderr"):
+    stream = getattr(sys, name)
+    if stream is not None and hasattr(stream, "reconfigure"):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
 import uuid
 import signal
 import asyncio
