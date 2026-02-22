@@ -11,6 +11,7 @@ services:
       - TZ=Asia/Shanghai
       - PYTHONIOENCODING=utf-8
       - LANG=C.UTF-8
+      - DATA_DIR=/opt/xiaozhi-esp32-server/data
     ports:
       - "8000:8000"
       - "8003:8003"

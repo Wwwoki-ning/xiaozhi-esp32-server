@@ -91,17 +91,17 @@ async def get_emotion(conn: "ConnectionHandler", text):
             emotion = EMOJI_MAP[char]
             break
     try:
-        await conn.websocket.send(
-            json.dumps(
-                {
-                    "type": "llm",
-                    "text": emoji,
-                    "emotion": emotion,
-                    "session_id": conn.session_id,
-                },
-                ensure_ascii=False,
-            )
+        # 使用 ensure_ascii=True 避免 websocket 发送时默认 ascii 编码报错（emoji 以 \uXXXX 形式，客户端可正常解析）
+        payload = json.dumps(
+            {
+                "type": "llm",
+                "text": emoji,
+                "emotion": emotion,
+                "session_id": conn.session_id,
+            },
+            ensure_ascii=True,
         )
+        await conn.websocket.send(payload)
     except Exception as e:
         conn.logger.bind(tag=TAG).warning(f"发送情绪表情失败，错误:{e}")
     return

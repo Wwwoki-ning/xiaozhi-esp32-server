@@ -1,0 +1,2 @@
+# 服务器上跑的脚本用 Unix 换行符，避免 bash 报 $'\r': command not found
+*.sh text eol=lf

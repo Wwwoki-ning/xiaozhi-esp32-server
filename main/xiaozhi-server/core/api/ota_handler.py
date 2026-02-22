@@ -54,8 +54,9 @@ class OTAHandler(BaseHandler):
         expire_seconds = auth_config.get("expire_seconds")
         self.auth = AuthManager(secret_key=secret_key, expire_seconds=expire_seconds)
 
-        # firmware storage
-        self.bin_dir = os.path.join(os.getcwd(), "data", "bin")
+        # firmware storage：优先用环境变量 DATA_DIR（Docker 挂载目录），否则用当前工作目录下的 data
+        _data_root = os.environ.get("DATA_DIR", os.path.join(os.getcwd(), "data"))
+        self.bin_dir = os.path.join(_data_root, "bin")
         # cache structure: { 'updated_at': timestamp, 'ttl': seconds, 'files_by_model': { model: [(version, filename), ...] } }
         self._bin_cache: Dict = {
             "updated_at": 0,
