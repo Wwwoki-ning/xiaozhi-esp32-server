@@ -1,0 +1,20 @@
+# 放在仓库根目录，与 Dockerfile-server 同级
+# 服务器上：git pull 后执行 docker build -f Dockerfile-server -t xiaozhi-esp32-server:local . 再 docker compose up -d
+services:
+  xiaozhi-esp32-server:
+    image: xiaozhi-esp32-server:local
+    container_name: xiaozhi-esp32-server
+    restart: always
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      - TZ=Asia/Shanghai
+      - PYTHONIOENCODING=utf-8
+      - LANG=C.UTF-8
+    ports:
+      - "8000:8000"
+      - "8003:8003"
+    volumes:
+      - ./data:/opt/xiaozhi-esp32-server/data
+      - ./models/SenseVoiceSmall/model.pt:/opt/xiaozhi-esp32-server/models/SenseVoiceSmall/model.pt
+      - ./music:/opt/xiaozhi-esp32-server/music
