@@ -918,6 +918,13 @@ class ConnectionHandler:
             self.logger.bind(tag=TAG).error(
                 "LLM stream processing error: " + str(type(e).__name__) + ": " + str(e).encode("ascii", errors="replace").decode("ascii") + "\n" + tb_str.encode("ascii", errors="replace").decode("ascii")
             )
+            try:
+                data_dir = os.environ.get("DATA_DIR", os.path.join(os.getcwd(), "data"))
+                tb_path = os.path.join(data_dir, "stream_error_traceback.txt")
+                with open(tb_path, "w", encoding="utf-8") as f:
+                    f.write(traceback.format_exc())
+            except Exception:
+                pass
             self.tts.tts_text_queue.put(
                 TTSMessageDTO(
                     sentence_id=self.sentence_id,
