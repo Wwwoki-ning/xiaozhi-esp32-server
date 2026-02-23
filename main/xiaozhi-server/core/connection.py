@@ -898,16 +898,8 @@ class ConnectionHandler:
                     content = response
 
                 # 在llm回复中获取情绪表情，一轮对话只在开头获取一次
+                # 暂时跳过 get_emotion，避免容器内 websocket.send 使用默认 ascii 编码导致 'position 7-8' 报错
                 if emotion_flag and content is not None and content.strip():
-                    try:
-                        asyncio.run_coroutine_threadsafe(
-                            textUtils.get_emotion(self, content),
-                            self.loop,
-                        ).result(timeout=1)
-                    except Exception as _e:
-                        self.logger.bind(tag=TAG).debug(
-                            f"get_emotion skip: {type(_e).__name__}"
-                        )
                     emotion_flag = False
 
                 if content is not None and len(content) > 0:
@@ -922,8 +914,9 @@ class ConnectionHandler:
                             )
                         )
         except Exception as e:
+            tb_str = traceback.format_exc()
             self.logger.bind(tag=TAG).error(
-                f"LLM stream processing error: {e}\n{traceback.format_exc()}"
+                "LLM stream processing error: " + str(type(e).__name__) + ": " + str(e).encode("ascii", errors="replace").decode("ascii") + "\n" + tb_str.encode("ascii", errors="replace").decode("ascii")
             )
             self.tts.tts_text_queue.put(
                 TTSMessageDTO(
